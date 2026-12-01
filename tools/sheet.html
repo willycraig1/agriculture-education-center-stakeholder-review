@@ -79,6 +79,7 @@
 
 <script src="../slides/data/site-map.js"></script>
 <script src="../drawings/data/stormwater-concept.js"></script>
+<script src="../source/civil/cow-ponds.js" onerror="void 0"></script>   <!-- local only: the civil engineer's draft ponds, for ?sheet=civil -->
 <script>
 (function () {
   const M = window.SITE_MAP, K = M.barnyard.checks, FT = M.ft_per_unit;
@@ -89,8 +90,13 @@
     existing: { title: "Existing site", no: "AS-0", ftPerIn: 100, box: M.view, status: "Stakeholder review draft · Existing conditions" },
     site:     { title: "Site plan: overall", no: "AS-1", ftPerIn: 100, box: M.view, status: "Stakeholder review draft · Level 3" },
     campus:   { title: "Site plan: campus", no: "AS-2", ftPerIn: 40, box: campusBox, status: "Stakeholder review draft · Level 3" },
+    // companions to AS-1 and AS-2 in the same drawing style: what stands today, and the civil engineer's plan
+    existingplan:   { title: "Existing site plan: overall", no: "AS-1E", ftPerIn: 100, box: M.view, status: "Stakeholder review draft · Existing conditions" },
+    existingcampus: { title: "Existing site plan: campus", no: "AS-2E", ftPerIn: 40, box: campusBox, status: "Stakeholder review draft · Existing conditions" },
+    civil:          { title: "Site plan: civil engineer's plan", no: "AS-1C", ftPerIn: 100, box: M.view, status: "Comparison with AS-1 · Civil Option 3 · Level 3" },
   };
   const S = SHEETS[which], existing = which === "existing";
+  const exPlan = which === "existingplan" || which === "existingcampus", civil = which === "civil";
   if (existing) document.getElementById("map").classList.add("existing");
   document.title = S.title;
   document.getElementById("sheet-title").textContent = S.title;
@@ -149,7 +155,25 @@
     // labels added by the architect on the 2026-10-20 sheets (Illustrator), read back to plan units
     $("#barnyard-labels").insertAdjacentHTML("beforeend", label(1212.5, 367.2, "Red House") + label(1218.9, 334.4, "Addition")
       + label(225.2, 156.6, "Entry Gate"));
-    if (which === "site") $("#historic-slough-label")?.setAttribute("transform", "translate(876.1 415.7)");   // moved off the fence (architect)
+    if (which === "site" || which === "civil" || which === "existingplan") $("#historic-slough-label")?.setAttribute("transform", "translate(876.1 415.7)");   // moved off the fence (architect)
+  }
+  if (exPlan) {
+    // what stands today, in the plan sheets' drawing style: no proposed buildings, ponds, paddocks, gates, or culverts
+    const keep = new Set(["existing-barn", "existing-pens", "residence"]);
+    svg.querySelectorAll(".by").forEach(g => { if (!keep.has(g.dataset.id)) g.classList.add("off"); });
+    ["paddocks", "pasture-areas", "pinwheel-labels", "gates-added", "gates-walk", "site-retention", "retention-label", "bioswale-label",
+     "compensation", "infrastructure", "infrastructure-labels", "entry-culvert", "swale-trees", "canopies"].forEach(id => $("#" + id)?.classList.add("off"));
+    svg.querySelectorAll(".pond.proposed").forEach(e => e.classList.add("off"));
+    svg.querySelectorAll("#barnyard-labels text").forEach(t => { if (!/Red House|RV|Entry Gate/i.test(t.textContent)) t.classList.add("off"); });
+    // the existing structures named as on AS-0, in the sheet's label size
+    const ex = "#2B2A26", sz = 5.2 * (u / (100 / FT)) * (which === "existingplan" ? 1 : 1.8);
+    // bounding boxes through the screen, so a group's own transform is counted: back to plan units with the map's inverse matrix
+    const bb = sel => { const e = $(sel); if (!e) return null; const r = e.getBoundingClientRect(), m = svg.getScreenCTM().inverse(),
+      p = new DOMPoint(r.left, r.top).matrixTransform(m), c = new DOMPoint(r.right, r.bottom).matrixTransform(m); return { x: p.x, y: p.y, w: c.x - p.x, h: c.y - p.y }; };
+    const barn = bb('.by[data-id="existing-barn"]'), pens = bb('.by[data-id="existing-pens"]');
+    $("#barnyard-labels").insertAdjacentHTML("beforeend",
+      (barn ? label(barn.x + barn.w / 2, barn.y + barn.h + sz * 1.5, "Existing barn", sz, ex) : "")
+      + (pens ? label(pens.x + pens.w / 2 - sz * 2, pens.y - sz * .7, "Cattle pens", sz, ex) : ""));
   }
   $("#aerial")?.classList.toggle("muted", !existing);
 
@@ -162,7 +186,19 @@
 
   // the owner's stormwater direction of 2026-11-18 (tools/build_stormwater_concept.py), on the plan sheets only;
   // ?stormwater=0 prints the plan as it stood before
-  const SW = !existing && q.get("stormwater") !== "0" ? window.STORMWATER : null;
+  const SW = !existing && !exPlan && !civil && q.get("stormwater") !== "0" ? window.STORMWATER : null;
+  // the civil engineer's Option 3 (Fisher Engineering, 2026-10-16): a "cow pond" in each paddock, drawn on the plan as it stood before the
+  // owner's stormwater direction (AS-1 with ?stormwater=0), so the two approaches can be set side by side
+  const CP = civil ? window.COW_PONDS : null;
+  if (civil && !CP) document.body.insertAdjacentHTML("afterbegin", `<p style="position:fixed;z-index:9;top:0;left:0;margin:0;padding:6px 10px;background:#A63A2B;color:#fff;font:600 14px sans-serif">source/civil/cow-ponds.js is missing: the civil ponds are not drawn.</p>`);
+  if (CP) {
+    const A = CP.area_sf / (FT * FT), s = Math.sqrt(A / (1 - (4 - Math.PI) * 0.09)), h = s / 2, c = 0.3 * s;   // rounded square of the stated area
+    const blob = ([x, y]) => `M${x - h + c} ${y - h}H${x + h - c}Q${x + h} ${y - h} ${x + h} ${y - h + c}V${y + h - c}Q${x + h} ${y + h} ${x + h - c} ${y + h}H${x - h + c}Q${x - h} ${y + h} ${x - h} ${y + h - c}V${y - h + c}Q${x - h} ${y - h} ${x - h + c} ${y - h}Z`;
+    const ponds = CP.ponds.map(p => `<path d="${blob(p.at)}" fill="#8FC3DC" stroke="#1F6FA3" stroke-width="${(1.6 * inv).toFixed(2)}" stroke-linejoin="round"/>`).join("");
+    const names = CP.ponds.map(p => label(p.at[0], p.at[1] + h + 7.5 * inv, "Cow pond", 5 * inv, "#1F4E66")).join("");
+    $("#paddocks").insertAdjacentHTML("afterend", `<g id="cow-ponds">${ponds}</g>`);
+    svg.querySelector("#map-content").insertAdjacentHTML("beforeend", `<g id="cow-pond-labels">${names}</g>`);
+  }
   if (SW) {
     ["historic-slough", "historic-slough-floor", "historic-slough-label", "retention-label"].forEach(id => $("#" + id)?.classList.add("off"));
     svg.querySelectorAll(".pond.proposed").forEach(e => e.classList.add("off"));
@@ -227,12 +263,12 @@
 
   const li = (stroke, fill, label, cls = "") => `<li><i class="${cls}" style="border-color:${stroke};background:${fill}"></i>${label}</li>`;
   let legend;
-  if (existing) {
+  if (existing || exPlan) {
     legend = li("var(--education)", "var(--education)", "Existing buildings")
       + li("var(--circulation)", "var(--circulation-tint)", "Existing drive")
       + li("var(--woodland)", "var(--woodland)", "Surveyed trees", "dot")
       + li("var(--water)", "var(--water-tint)", "Pond and Cowpen Slough")
-      + li("var(--water)", "none", "FEMA flood zone line", "line dash")
+      + (existing ? li("var(--water)", "none", "FEMA flood zone line", "line dash") : "")
       + `<li><svg width=".42in" height=".2in" viewBox="0 0 40 20" style="flex:none"><path d="M0 10 H40" stroke="#2B2A26" stroke-width="2.5" stroke-dasharray="10 4 2 4"/></svg>Property line</li>`;
   } else {
     const NAMES = { cattle: "Cattle", small_animal: "Small animals", swine: "Swine (small animal barn A)", arena: "Arena and events",
@@ -241,6 +277,7 @@
     legend = order.map(k => { const v = k.replace("_", "-"); return li(`var(--${v})`, `var(--${v}-tint)`, NAMES[k]); }).join("")
       + li("var(--woodland)", "var(--woodland-tint)", "Surveyed trees")
       + li("var(--water)", "var(--water-tint)", "Water and stormwater");
+    if (CP) legend += li("#1F6FA3", "#8FC3DC", `Cow pond, about ${CP.area_sf.toLocaleString("en-US")} sf each`);
     if (SW) legend += li("#8A9A4A", "#DDE6B8", `High ground and paths ${SW.elevations.high_ground.toFixed(2)}', pad ${SW.elevations.pad.toFixed(2)}'`)
       + li("#4F7A78", "#BBDBC6", "Slough-bed swale, 1' contours")
       + li("#1F6FA3", "#8FC3DC", `Permanent pool, NWL ${SW.elevations.nwl.toFixed(2)}'`)
@@ -249,7 +286,17 @@
   document.getElementById("legend").innerHTML = legend;
   if (SW) document.querySelectorAll(".legend li").forEach(e => { e.style.fontSize = "10.5pt"; e.style.marginBottom = ".035in"; });
 
-  const notes = existing ? [
+  const notes = exPlan ? [
+    "North is to the left.",
+    "Existing conditions only: the existing barn and cattle pens, the Red House, the residence, the existing drive, the existing pond, Cowpen Slough, and the surveyed trees. Small outbuildings from the survey are shown without labels. The historical slough bed is from the 1948 aerial.",
+    which === "existingcampus" ? "Buildings from the survey and Seibert Architects CAD sheets." : `Main property only: ${Math.round(M.site_acres_footprint)} acres, the side of the parcel line the campus is on.`,
+    "Existing conditions for discussion. Not a survey. Companion to AS-1 and AS-2.",
+  ] : civil ? [
+    "North is to the left.",
+    "The civil engineer's Option 3 (Fisher Engineering narrative with exhibits, 2026-10-16): each paddock except the 4.8 ac paddock gets a cow pond of about 6,600 sf, excavated below the water table for a year-round water supply and as floodplain compensation. Pond locations are read off the civil exhibit and are approximate. The exhibit gives no depths or storage volumes.",
+    "Drawn on the plan as it stood before the owner's stormwater direction (AS-1 with the concept turned off): the site retention pond, the second small pond, and covered livestock buildings at finished floor 21.70'. No raised pad, swales, or paths.",
+    "For comparison with AS-1 only. Subject to civil design and permitting.",
+  ] : existing ? [
     "North is to the left.",
     "Aerial: Sarasota County Property Appraiser, registered to the survey. Property lines, trees, and buildings: survey and Seibert Architects CAD sheets.",
     `Main property only: ${Math.round(M.site_acres_footprint)} acres, the side of the parcel line the campus is on.`,

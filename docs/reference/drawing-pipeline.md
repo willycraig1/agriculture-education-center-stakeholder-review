@@ -28,6 +28,14 @@ Use this after changing `tools/stormwater_inputs.py`.
 .venv\Scripts\python tools\export_sheets.py site campus
 ```
 
+## Companion sheets
+
+AS-1E and AS-2E (existing site, same style as AS-1 and AS-2) and AS-1C (the civil engineer's Option 3 for comparison with AS-1) are printed on request. AS-1C needs the local file `source/civil/cow-ponds.js`.
+
+```powershell
+.venv\Scripts\python tools\export_sheets.py existingplan existingcampus civil
+```
+
 ## Figures rebuild
 
 Use this after changing `tools/build_report_data.py`.

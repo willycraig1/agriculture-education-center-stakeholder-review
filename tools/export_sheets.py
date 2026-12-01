@@ -5,7 +5,8 @@ AS-2: the campus at Level 3, 1" = 40'.
 Serves the repo locally and prints tools/sheet.html with headless Google Chrome (--print-to-pdf; the page sets
 @page to 36 x 24 in, so the output is vector with text kept). Layers and colours follow slides/site-plan.html at Level 3.
 
-Writes exports/site-plan-AS-0.pdf, -AS-1.pdf, and -AS-2.pdf (or only the sheets named: existing, site, campus).
+Writes exports/site-plan-AS-0.pdf, -AS-1.pdf, -AS-2.pdf, -AS-1E.pdf, -AS-2E.pdf, and -AS-1C.pdf (or only the sheets named:
+existing, site, campus, existingplan, existingcampus, civil).
 Run: python tools/export_sheets.py [--date YYYY-MM-DD] [sheet ...]   (after tools/build_site_map.py)
 Needs: Google Chrome.
 """
@@ -15,7 +16,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                             r"C:\Program Files\Google\Chrome\Application\chrome.exe") if os.path.exists(c)), "google-chrome")
 OUT = os.path.join(ROOT, "exports")
-SHEETS = [("existing", "site-plan-AS-0.pdf"), ("site", "site-plan-AS-1.pdf"), ("campus", "site-plan-AS-2.pdf")]
+SHEETS = [("existing", "site-plan-AS-0.pdf"), ("site", "site-plan-AS-1.pdf"), ("campus", "site-plan-AS-2.pdf"),
+          # companions in the same drawing style: the existing site (AS-1E overall, AS-2E campus), and the civil engineer's
+          # Option 3 for comparison with AS-1 (AS-1C; needs the local source/civil/cow-ponds.js)
+          ("existingplan", "site-plan-AS-1E.pdf"), ("existingcampus", "site-plan-AS-2E.pdf"), ("civil", "site-plan-AS-1C.pdf")]
 ap = argparse.ArgumentParser(); ap.add_argument("--date", default=datetime.date.today().isoformat()); ap.add_argument("sheets", nargs="*")
 ARGS = ap.parse_args()
 

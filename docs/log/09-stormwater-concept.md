@@ -87,3 +87,9 @@ the north triangle pasture; add high-ground paths to the gates across the swale 
 ## 2026-11-18: stormwater sheets, final figures after the contour spacing pass (supersedes the entry above where they differ)
 - Typical swale banks are 7:1. The north triangle pond's assumed water level is 18.40', so the triangle's pasture floor stays above it
   and only the pond and its shelf hold water. The outlet falls about 0.3 ft to the swale invert at the bend.
+
+## 2026-12-01: existing site plan and civil comparison sheets (AS-1E, AS-2E, AS-1C)
+- Owner asked for a comparison site plan of the civil engineer's proposed plan, with the individual compensation ponds in each pasture, and for an existing site plan in the same graphic style as AS-1 and AS-2.
+- `tools/sheet.html` has three new sheets, exported by `tools/export_sheets.py existingplan existingcampus civil`: **AS-1E** (existing, 1" = 100'), **AS-2E** (existing campus, 1" = 40'), and **AS-1C** (civil Option 3, 1" = 100'). The existing sheets keep the plan style (no aerial) and show only the existing barn and pens, Red House, residence, drive, pond, Cowpen Slough, and trees. AS-0 is unchanged (existing site on the aerial).
+- AS-1C is AS-1 as it stood before the stormwater concept, plus the civil engineer's seven "cow ponds" (about 6,600 sf each, one in each paddock except the 4.8 ac one, from the 2026-10-16 narrative exhibit). Pond positions are read off that exhibit, so they are approximate; the 12.4 ac pond sits about 50 ft north of where the exhibit drew it so it lies inside the paddock. The positions are in `source/civil/cow-ponds.js`, local only like the other civil drafts; the sheet prints a warning banner without it.
+- The exhibit gives no depths or storage volumes, so AS-1C carries no compensation volume.
