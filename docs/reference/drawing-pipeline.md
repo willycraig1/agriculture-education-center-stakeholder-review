@@ -125,3 +125,5 @@ Run after the concept and the channel are rebuilt, then rebuild the figures. Nee
 ```powershell
 .venv\Scripts\python tools\build_report_data.py
 ```
+
+`tools/build_pasture_seasons.py` also reads `DWG/SitePlan_0294004000.dxf` through `tools/lidar_ground.py` (needs ezdxf). Without the file it falls back to the earthwork's median grade.

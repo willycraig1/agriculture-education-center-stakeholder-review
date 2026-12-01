@@ -49,14 +49,14 @@
    "paddock_ac": 8.0,
    "ground_ac": 7.74,
    "dry_ac": 0.68,
-   "wet_ac": 5.0,
-   "storm_ac": 1.99,
+   "wet_ac": 4.73,
+   "storm_ac": 2.26,
    "water_ac": 0.07,
    "woods_ac": 4.99,
    "existing": {
     "dry_ac": 0.05,
-    "wet_ac": 7.11,
-    "storm_ac": 0.59
+    "wet_ac": 6.83,
+    "storm_ac": 0.87
    }
   },
   {
@@ -64,14 +64,14 @@
    "paddock_ac": 5.2,
    "ground_ac": 5.23,
    "dry_ac": 1.89,
-   "wet_ac": 1.96,
-   "storm_ac": 1.08,
+   "wet_ac": 1.81,
+   "storm_ac": 1.23,
    "water_ac": 0.29,
    "woods_ac": 1.65,
    "existing": {
     "dry_ac": 0.0,
-    "wet_ac": 4.66,
-    "storm_ac": 0.57
+    "wet_ac": 4.09,
+    "storm_ac": 1.14
    }
   },
   {
@@ -95,13 +95,13 @@
    "ground_ac": 3.89,
    "dry_ac": 1.12,
    "wet_ac": 2.36,
-   "storm_ac": 0.33,
+   "storm_ac": 0.34,
    "water_ac": 0.07,
    "woods_ac": 1.8,
    "existing": {
     "dry_ac": 0.0,
-    "wet_ac": 3.88,
-    "storm_ac": 0.0
+    "wet_ac": 3.33,
+    "storm_ac": 0.55
    }
   },
   {
@@ -154,14 +154,14 @@
    "paddock_ac": 2.1,
    "ground_ac": 2.05,
    "dry_ac": 0.19,
-   "wet_ac": 1.2,
-   "storm_ac": 0.6,
+   "wet_ac": 1.1,
+   "storm_ac": 0.7,
    "water_ac": 0.06,
    "woods_ac": 0.94,
    "existing": {
     "dry_ac": 0.0,
-    "wet_ac": 2.05,
-    "storm_ac": 0.0
+    "wet_ac": 1.37,
+    "storm_ac": 0.68
    }
   }
  ],
@@ -169,23 +169,33 @@
   "paddock_ac": 45.9,
   "ground_ac": 44.32,
   "dry_ac": 7.41,
-  "wet_ac": 27.15,
-  "storm_ac": 8.08,
+  "wet_ac": 26.63,
+  "storm_ac": 8.61,
   "water_ac": 1.66,
   "woods_ac": 23.93
  },
  "existing_total": {
   "dry_ac": 1.55,
-  "wet_ac": 41.29,
-  "storm_ac": 1.47
+  "wet_ac": 39.2,
+  "storm_ac": 3.55
  },
  "alternative": {
   "wet_season_el": 20.0,
-  "dry_ac": 26.69,
-  "wet_ac": 7.86,
-  "storm_ac": 8.09,
+  "dry_ac": 10.71,
+  "wet_ac": 23.32,
+  "storm_ac": 8.62,
   "water_ac": 1.66
  },
  "median_grade": 19.9,
- "assumed_grade_ac": 16.0
+ "assumed_grade_ac": 0.0,
+ "lidar": {
+  "median_residual_ft": 3.4,
+  "rotation_deg": 0.1,
+  "within_15ft": 0.99,
+  "spots_compared": 930,
+  "median_diff_ft": -0.12,
+  "rmse_ft": 0.97,
+  "within_0.75ft": 0.72
+ },
+ "lidar_ac": 24.7
 }

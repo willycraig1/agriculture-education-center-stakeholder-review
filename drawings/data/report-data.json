@@ -563,7 +563,7 @@
    "id": "season.wet",
    "group": "Pasture by season, proposed concept with the channel",
    "label": "Pasture dry in the wet season (woods included)",
-   "value": 27.15,
+   "value": 26.63,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -572,7 +572,7 @@
    "id": "season.storm",
    "group": "Pasture by season, proposed concept with the channel",
    "label": "Pasture that stays dry in the 100-year storm (woods included)",
-   "value": 8.08,
+   "value": 8.61,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
