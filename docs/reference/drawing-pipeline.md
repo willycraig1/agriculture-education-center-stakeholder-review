@@ -113,3 +113,15 @@ The browser pane in the desktop app downloads PDFs instead of showing them, so u
 2. Confirm storage gained is at or above storage lost.
 3. Open both sheets on the review page and check them against `drafting-standards.md`.
 4. Confirm the new PDFs show the change. On Windows, Chrome returns before printing ends, so `export_sheets.py` waits for the finished file.
+
+## Pasture by season
+
+Run after the concept and the channel are rebuilt, then rebuild the figures. Needs shapely.
+
+```powershell
+.venv\Scripts\python tools\build_pasture_seasons.py
+```
+
+```powershell
+.venv\Scripts\python tools\build_report_data.py
+```

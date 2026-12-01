@@ -389,6 +389,132 @@
    "source": "drawings/data/stormwater-concept.js"
   },
   {
+   "id": "channel.length",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Low-flow channel, length",
+   "value": 4590,
+   "unit": "ft",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.straight",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Straight run it replaces",
+   "value": 3820,
+   "unit": "ft",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.added",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Added length from the bends",
+   "value": 770,
+   "unit": "ft",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.added_pct",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Added length, share of the straight run",
+   "value": 20,
+   "unit": "%",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.bends",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Length with bends",
+   "value": 1870,
+   "unit": "ft",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.width",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Channel width",
+   "value": 6.0,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.depth",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Channel depth below normal water",
+   "value": 1.0,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.radius",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Bend radius, design",
+   "value": 15,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.invert_main",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Channel invert, main swale",
+   "value": 17.0,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.invert_triangle",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Channel invert, north triangle",
+   "value": 17.4,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "channel.wet_area",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Water surface of the channel",
+   "value": 0.6,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "earth.cut_channel",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Added cut, channel",
+   "value": 1010,
+   "unit": "cy",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "earth.cut_with_channel",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Cut, swales, ponds, and channel",
+   "value": 33210.0,
+   "unit": "cy",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
+   "id": "earth.import_with_channel",
+   "group": "Meandering channel, proposed concept (the figures above were built without it)",
+   "label": "Imported fill with the channel's spoil reused on site",
+   "value": 7490.0,
+   "unit": "cy",
+   "status": "estimate",
+   "source": "drawings/data/stormwater-meander-option.js"
+  },
+  {
    "id": "capacity.level1",
    "group": "Pasture capacity",
    "label": "Level 1 herd, planning figure",
@@ -414,6 +540,51 @@
    "unit": "CE",
    "status": "needs-recheck",
    "source": "slides/data/pasture-capacity.js"
+  },
+  {
+   "id": "season.wet_level",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Wet-season water level (assumed; no seasonal high water data yet)",
+   "value": 19.0,
+   "unit": "ft",
+   "status": "assumed",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "season.dry",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Open ground grazed in the dry season only",
+   "value": 6.63,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "season.wet",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Open ground that is dry in the wet season",
+   "value": 4.97,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "season.storm",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Open ground that stays dry in the 100-year storm",
+   "value": 7.35,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "season.water",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Open ground that is water (ponds, shelf, channel)",
+   "value": 1.46,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
   }
  ],
  "paddocks": [
