@@ -544,7 +544,7 @@
   {
    "id": "season.wet_level",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Wet-season water level (assumed; no seasonal high water data yet)",
+   "label": "Wet-season water level (assumed from rainfall and soils; civil to confirm)",
    "value": 19.0,
    "unit": "ft",
    "status": "assumed",
@@ -553,8 +553,8 @@
   {
    "id": "season.dry",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Open ground grazed in the dry season only",
-   "value": 6.63,
+   "label": "Pasture usable in the dry season only (woods included)",
+   "value": 7.41,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -562,8 +562,8 @@
   {
    "id": "season.wet",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Open ground that is dry in the wet season",
-   "value": 4.97,
+   "label": "Pasture dry in the wet season (woods included)",
+   "value": 27.15,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -571,8 +571,8 @@
   {
    "id": "season.storm",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Open ground that stays dry in the 100-year storm",
-   "value": 7.35,
+   "label": "Pasture that stays dry in the 100-year storm (woods included)",
+   "value": 8.08,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -580,8 +580,8 @@
   {
    "id": "season.water",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Open ground that is water (ponds, shelf, channel)",
-   "value": 1.46,
+   "label": "Pasture-area ground that is water (ponds, shelf, channel)",
+   "value": 1.66,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"

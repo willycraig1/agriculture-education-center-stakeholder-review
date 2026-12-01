@@ -120,11 +120,11 @@ figures = [{"id": i, "group": g, "label": lab, "value": v, "unit": u, "status": 
 if SEAS:
     _T = SEAS["total"]
     GROUPS.append(("Pasture by season, proposed concept with the channel", [
-        ("season.wet_level", "Wet-season water level (assumed; no seasonal high water data yet)", SEAS["wet_season_el"], "ft", "assumed", SEASONS),
-        ("season.dry", "Open ground grazed in the dry season only", _T["dry_ac"], "ac", "estimate", SEASONS),
-        ("season.wet", "Open ground that is dry in the wet season", _T["wet_ac"], "ac", "estimate", SEASONS),
-        ("season.storm", "Open ground that stays dry in the 100-year storm", _T["storm_ac"], "ac", "estimate", SEASONS),
-        ("season.water", "Open ground that is water (ponds, shelf, channel)", _T["water_ac"], "ac", "estimate", SEASONS),
+        ("season.wet_level", "Wet-season water level (assumed from rainfall and soils; civil to confirm)", SEAS["wet_season_el"], "ft", "assumed", SEASONS),
+        ("season.dry", "Pasture usable in the dry season only (woods included)", _T["dry_ac"], "ac", "estimate", SEASONS),
+        ("season.wet", "Pasture dry in the wet season (woods included)", _T["wet_ac"], "ac", "estimate", SEASONS),
+        ("season.storm", "Pasture that stays dry in the 100-year storm (woods included)", _T["storm_ac"], "ac", "estimate", SEASONS),
+        ("season.water", "Pasture-area ground that is water (ponds, shelf, channel)", _T["water_ac"], "ac", "estimate", SEASONS),
     ]))
     figures = [{"id": i, "group": g, "label": lab, "value": v, "unit": u, "status": st, "source": src} for g, rows in GROUPS for i, lab, v, u, st, src in rows]
 paddocks = [{"paddock_ac": p["acres"], "open_ac": p["open"], "high_ground_pct": p["high_pct"]} for p in SW["by_paddock"]]
@@ -147,18 +147,25 @@ for g, rows in GROUPS:
 out += ["## High ground left in each paddock", "", "| Paddock | Open ground | Stays high |", "|---|---|---|"]
 out += [f"| {p['paddock_ac']} ac | {p['open_ac']} ac | {p['high_ground_pct']}% |" for p in sorted(paddocks, key=lambda p: -p["paddock_ac"])] + [""]
 if SEAS:
-    T, ALT = SEAS["total"], SEAS["alternative"]
+    T, ALT, EX, R = SEAS["total"], SEAS["alternative"], SEAS["existing_total"], SEAS["rainfall"]
+    lvl = SEAS["wet_season_el"]
     out += ["## Pasture by season in each paddock", "",
-            f"Proposed concept with the meandering channel. Each paddock's open ground (woods left out) in four parts. Status: estimate. The wet-season water level of {SEAS['wet_season_el']:.2f}' is **assumed** (the project has no seasonal high water data), so civil must confirm it.", "",
-            f"- **Dry season only:** below {SEAS['wet_season_el']:.2f}', above the normal water level of {SEAS['nwl']:.2f}'. Under water or saturated in the wet season.",
-            f"- **Wet season:** from {SEAS['wet_season_el']:.2f}' up to the base flood elevation of {SEAS['bfe']:.2f}'. Dry in the wet season, under water in the 100-year storm.",
-            f"- **100-year storm:** at or above {SEAS['bfe']:.2f}'. Stays dry through the 100-year storm, so it is where the animals go. It includes the top of the swale banks, so it is a little more than the high ground in the table above.",
+            f"Proposed concept with the meandering channel. All of each paddock's ground is pasture, **woods included**, except the road, the pad's slopes, and the retention pond. Status: estimate.", "",
+            f"- **Dry season only:** below the wet-season water level of {lvl:.2f}', above the normal water level of {SEAS['nwl']:.2f}'. Under water or saturated in the wet season.",
+            f"- **Wet season:** from {lvl:.2f}' up to the base flood elevation of {SEAS['bfe']:.2f}'. Above the water, but the soils are saturated within about a foot of the surface. Under water in the 100-year storm.",
+            f"- **100-year storm:** at or above {SEAS['bfe']:.2f}'. Stays dry through the 100-year storm, so it is where the animals go. It includes the top of the swale banks.",
             "- **Water:** the ponds, the littoral shelf, and the channel. Not pasture.", "",
-            "| Paddock | Drawn area | Woods | Open ground | Dry season only | Wet season | 100-year storm | Water |", "|---|---|---|---|---|---|---|---|"]
-    out += [f"| {p['paddock']} ac | {p['paddock_ac']} ac | {p['woods_ac']} ac | {p['open_ac']} ac | {p['dry_ac']} ac | {p['wet_ac']} ac | {p['storm_ac']} ac | {p['water_ac']} ac |" for p in SEAS["paddocks"]]
-    out += [f"| **All paddocks** | {T['paddock_ac']} ac | {T['woods_ac']} ac | {T['open_ac']} ac | {T['dry_ac']} ac | {T['wet_ac']} ac | {T['storm_ac']} ac | {T['water_ac']} ac |", "",
+            "Ground elevation: the graded surface inside the swale, 22.00' on the filled high ground, and the survey's existing grade in the woods, which the concept leaves alone.", "",
+            "| Paddock | Drawn area | Pasture | Dry season only | Wet season | 100-year storm | Water | Woods, included |", "|---|---|---|---|---|---|---|---|"]
+    out += [f"| {p['paddock']} ac | {p['paddock_ac']} ac | {p['ground_ac']} ac | {p['dry_ac']} ac | {p['wet_ac']} ac | {p['storm_ac']} ac | {p['water_ac']} ac | {p['woods_ac']} ac |" for p in SEAS["paddocks"]]
+    out += [f"| **All paddocks** | {T['paddock_ac']} ac | {T['ground_ac']} ac | {T['dry_ac']} ac | {T['wet_ac']} ac | {T['storm_ac']} ac | {T['water_ac']} ac | {T['woods_ac']} ac |", "",
             "Paddocks are named by the acres on the sheets. The drawn area is the outline in the site data, up to 0.2 ac more than the sheet label.", "",
-            f"If the wet-season level were {ALT['wet_season_el']:.2f}' instead, the totals would be {ALT['dry_ac']} ac dry season only, {ALT['wet_ac']} ac wet season, {ALT['storm_ac']} ac 100-year storm, and {ALT['water_ac']} ac water.", ""]
+            f"**Before the concept** (existing grade, same ground): {EX['dry_ac']} ac dry season only, {EX['wet_ac']} ac wet season, {EX['storm_ac']} ac 100-year storm. The concept raises the 100-year refuge to {T['storm_ac']} ac and turns the swale floors into dry-season-only grazing.", "",
+            "### Basis for the wet-season level", "",
+            f"- **Rainfall:** {R['station']} normals, {R['period']}: {R['annual_in']} in a year. {R['wet_months']} brings {R['wet_in']} in (60%); October to May averages about 2.4 in a month.",
+            "- **Soils:** Delray fine sand (very poorly drained) and Holopaw fine sand (poorly drained). NRCS describes Delray with the water table within about 12 in of the surface for 6 to 9 months in most years, and Holopaw at about 6 to 12 in for 2 to 6 months. The NRCS pages did not load for this work, so those descriptions come from search summaries; check them against the official series descriptions.",
+            f"- **Reading:** in the wet season the water table stands at or within a foot of the ground. The swale floor is graded at about 18.0' to 18.6' over a normal water level of 18.00', so a wet-season level about a foot over normal ({lvl:.2f}') is what these sources point to. It is a reasoned estimate, not a model. A seasonal high water elevation from civil replaces it.", "",
+            f"**Sensitivity.** If the wet-season level were {ALT['wet_season_el']:.2f}' instead, the totals would be {ALT['dry_ac']} ac dry season only, {ALT['wet_ac']} ac wet season, {ALT['storm_ac']} ac 100-year storm, and {ALT['water_ac']} ac water. The jump comes from ground the survey does not reach: about {SEAS['assumed_grade_ac']} ac of the woods and other ground left as it is has no survey spots within 80 ft (the north triangle interior has none), so the earthwork's median grade of {SEAS['median_grade']}' stands in, and that sits just under {ALT['wet_season_el']:.2f}'. Survey the north triangle before relying on the woods' share.", ""]
 os.makedirs(os.path.join(ROOT, "docs", "reference"), exist_ok=True)
 open(os.path.join(ROOT, "docs", "reference", "figures.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print("figures", len(figures), "| statuses", {s: sum(f["status"] == s for f in figures) for s in sorted({f["status"] for f in figures})})

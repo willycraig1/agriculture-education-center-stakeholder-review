@@ -3,113 +3,189 @@
  "wet_season_el": 19.0,
  "bfe": 21.7,
  "nwl": 18.0,
- "channel_ac": 0.5,
+ "rainfall": {
+  "station": "NWS Sarasota-Bradenton",
+  "period": "1991-2020",
+  "annual_in": 49.05,
+  "wet_months": "June to September",
+  "wet_in": 29.55,
+  "monthly_in": [
+   2.79,
+   1.92,
+   2.85,
+   2.46,
+   2.58,
+   7.05,
+   7.39,
+   9.11,
+   6.0,
+   2.76,
+   1.81,
+   2.33
+  ]
+ },
+ "soils": [
+  "Delray fine sand (very poorly drained)",
+  "Holopaw fine sand (poorly drained)"
+ ],
  "paddocks": [
   {
    "paddock": "12.4",
    "paddock_ac": 12.6,
-   "woods_ac": 11.2,
-   "open_ac": 1.39,
-   "dry_ac": 0.1,
-   "wet_ac": 0.17,
-   "storm_ac": 1.12,
-   "water_ac": 0.01
+   "ground_ac": 12.56,
+   "dry_ac": 0.11,
+   "wet_ac": 11.17,
+   "storm_ac": 1.28,
+   "water_ac": 0.01,
+   "woods_ac": 11.18,
+   "existing": {
+    "dry_ac": 0.0,
+    "wet_ac": 12.26,
+    "storm_ac": 0.29
+   }
   },
   {
    "paddock": "7.8",
    "paddock_ac": 8.0,
-   "woods_ac": 5.0,
-   "open_ac": 2.74,
-   "dry_ac": 0.57,
-   "wet_ac": 0.67,
-   "storm_ac": 1.45,
-   "water_ac": 0.05
+   "ground_ac": 7.74,
+   "dry_ac": 0.68,
+   "wet_ac": 5.0,
+   "storm_ac": 1.99,
+   "water_ac": 0.07,
+   "woods_ac": 4.99,
+   "existing": {
+    "dry_ac": 0.05,
+    "wet_ac": 7.11,
+    "storm_ac": 0.59
+   }
   },
   {
    "paddock": "5.2",
    "paddock_ac": 5.2,
-   "woods_ac": 1.7,
-   "open_ac": 3.57,
-   "dry_ac": 1.59,
-   "wet_ac": 0.81,
-   "storm_ac": 1.0,
-   "water_ac": 0.17
+   "ground_ac": 5.23,
+   "dry_ac": 1.89,
+   "wet_ac": 1.96,
+   "storm_ac": 1.08,
+   "water_ac": 0.29,
+   "woods_ac": 1.65,
+   "existing": {
+    "dry_ac": 0.0,
+    "wet_ac": 4.66,
+    "storm_ac": 0.57
+   }
   },
   {
    "paddock": "4.8",
    "paddock_ac": 4.9,
-   "woods_ac": 0.7,
-   "open_ac": 4.23,
-   "dry_ac": 2.17,
-   "wet_ac": 0.87,
+   "ground_ac": 4.89,
+   "dry_ac": 2.2,
+   "wet_ac": 1.5,
    "storm_ac": 0.71,
-   "water_ac": 0.47
+   "water_ac": 0.48,
+   "woods_ac": 0.66,
+   "existing": {
+    "dry_ac": 0.56,
+    "wet_ac": 4.32,
+    "storm_ac": 0.0
+   }
   },
   {
    "paddock": "3.9",
    "paddock_ac": 3.9,
+   "ground_ac": 3.89,
+   "dry_ac": 1.12,
+   "wet_ac": 2.36,
+   "storm_ac": 0.33,
+   "water_ac": 0.07,
    "woods_ac": 1.8,
-   "open_ac": 2.09,
-   "dry_ac": 0.99,
-   "wet_ac": 0.71,
-   "storm_ac": 0.34,
-   "water_ac": 0.05
+   "existing": {
+    "dry_ac": 0.0,
+    "wet_ac": 3.88,
+    "storm_ac": 0.0
+   }
   },
   {
    "paddock": "3.7",
    "paddock_ac": 3.7,
-   "woods_ac": 0.5,
-   "open_ac": 2.91,
-   "dry_ac": 0.87,
-   "wet_ac": 1.07,
-   "storm_ac": 0.87,
-   "water_ac": 0.11
+   "ground_ac": 3.38,
+   "dry_ac": 1.03,
+   "wet_ac": 1.35,
+   "storm_ac": 0.86,
+   "water_ac": 0.13,
+   "woods_ac": 0.47,
+   "existing": {
+    "dry_ac": 0.76,
+    "wet_ac": 2.61,
+    "storm_ac": 0.0
+   }
   },
   {
    "paddock": "3.3",
    "paddock_ac": 3.3,
-   "woods_ac": 2.1,
-   "open_ac": 1.14,
-   "dry_ac": 0.04,
-   "wet_ac": 0.1,
-   "storm_ac": 1.0,
-   "water_ac": 0.0
+   "ground_ac": 3.27,
+   "dry_ac": 0.05,
+   "wet_ac": 2.23,
+   "storm_ac": 0.99,
+   "water_ac": 0.0,
+   "woods_ac": 2.13,
+   "existing": {
+    "dry_ac": 0.0,
+    "wet_ac": 3.27,
+    "storm_ac": 0.0
+   }
   },
   {
    "paddock": "2.1",
    "paddock_ac": 2.2,
-   "woods_ac": 0.1,
-   "open_ac": 1.2,
+   "ground_ac": 1.31,
    "dry_ac": 0.14,
-   "wet_ac": 0.27,
-   "storm_ac": 0.25,
-   "water_ac": 0.55
+   "wet_ac": 0.38,
+   "storm_ac": 0.24,
+   "water_ac": 0.55,
+   "woods_ac": 0.11,
+   "existing": {
+    "dry_ac": 0.18,
+    "wet_ac": 1.12,
+    "storm_ac": 0.02
+   }
   },
   {
    "paddock": "2",
    "paddock_ac": 2.1,
-   "woods_ac": 0.9,
-   "open_ac": 1.11,
-   "dry_ac": 0.16,
-   "wet_ac": 0.3,
-   "storm_ac": 0.61,
-   "water_ac": 0.05
+   "ground_ac": 2.05,
+   "dry_ac": 0.19,
+   "wet_ac": 1.2,
+   "storm_ac": 0.6,
+   "water_ac": 0.06,
+   "woods_ac": 0.94,
+   "existing": {
+    "dry_ac": 0.0,
+    "wet_ac": 2.05,
+    "storm_ac": 0.0
+   }
   }
  ],
  "total": {
   "paddock_ac": 45.9,
-  "woods_ac": 24.0,
-  "open_ac": 20.38,
-  "dry_ac": 6.63,
-  "wet_ac": 4.97,
-  "storm_ac": 7.35,
-  "water_ac": 1.46
+  "ground_ac": 44.32,
+  "dry_ac": 7.41,
+  "wet_ac": 27.15,
+  "storm_ac": 8.08,
+  "water_ac": 1.66,
+  "woods_ac": 23.93
+ },
+ "existing_total": {
+  "dry_ac": 1.55,
+  "wet_ac": 41.29,
+  "storm_ac": 1.47
  },
  "alternative": {
   "wet_season_el": 20.0,
-  "dry_ac": 8.87,
-  "wet_ac": 2.71,
-  "storm_ac": 7.33,
-  "water_ac": 1.45
- }
+  "dry_ac": 26.69,
+  "wet_ac": 7.86,
+  "storm_ac": 8.09,
+  "water_ac": 1.66
+ },
+ "median_grade": 19.9,
+ "assumed_grade_ac": 16.0
 }

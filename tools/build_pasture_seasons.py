@@ -1,28 +1,46 @@
 """Pasture by season in each paddock, for the proposed stormwater concept (with the meandering channel).
 
-Splits each paddock's open ground into what the animals can use when:
-  dry season only    ground below the wet-season water level (swale floors): grazed only when the swales are dry
-  wet season         ground above the wet-season level but below the 100-year flood (BFE): dry in the wet season, under water in the 100-year storm
-  100-year storm     ground at or above the BFE: stays dry through the 100-year storm, the animals' refuge
+Every acre of each paddock's ground is pasture, woods included (the owner counts the woods), except the road, the raised pad's
+slopes, and the retention pond. It is split by when the ground is usable:
+  dry season only    below the wet-season water level: under water or saturated in the wet season
+  wet season         above the wet-season level but below the 100-year flood (BFE): dry in the wet season, under water in the 100-year storm
+  100-year storm     at or above the BFE: stays dry through the 100-year storm, the animals' refuge
   water              the ponds, the littoral shelf, and the low-flow channel: not pasture
-The four add up to the paddock's open ground, the same open ground the figures register counts.
 
-Reads drawings/data/stormwater-concept.js (the elevation bands), stormwater-meander-option.js (the channel),
-slides/data/site-map.js (paddocks and woods), and drawings/data/fences.json (the road).
+Ground elevation comes from three places:
+  inside the swale        the graded surface: the 1' elevation bands on the concept (stormwater-concept.js)
+  filled high ground      22.00' (open pasture outside the swale, and the paths)
+  everything else         the woods, left as they are: existing grade from the survey's spot elevations (survey-spots.json), interpolated
+                          on a 5' grid; where no spot lies within 80' (the north triangle interior) the median grade stands in, as in the earthwork
+
+Wet-season water level (WET_SEASON_EL = 19.00', assumed, civil to confirm). The basis, from sources, not a model:
+  rainfall   NWS Sarasota-Bradenton normals, 1991-2020: 49.05 in a year; June to September 29.55 in (60%), October to May 19.50 in
+             (about 2.4 in a month, with November the driest at 1.81 in)
+  soils      the site's soils are Delray fine sand (very poorly drained) and Holopaw fine sand (poorly drained). NRCS describes Delray with the
+             water table within about 12 in of the surface for 6 to 9 months in most years, and Holopaw at about 6 to 12 in for 2 to 6 months
+  so         in the wet season the water table stands at or within a foot of the ground. The swale floor is graded at about 18.0' to 18.6'
+             over a normal water level of 18.00', so a wet-season level about one foot over normal (19.00') is what those sources point to.
+             The tiers are sensitive to it, so the totals are also given at 20.00'. A seasonal high water elevation from civil replaces this.
+
+Reads drawings/data/stormwater-concept.js, stormwater-meander-option.js, survey-spots.json, fences.json, and slides/data/site-map.js.
 Writes drawings/data/pasture-seasons.json, which tools/build_report_data.py puts in docs/reference/figures.md.
-Needs shapely.  Run after build_stormwater_concept.py and build_meander_option.py:  python tools/build_pasture_seasons.py
-
-The wet-season water level is an assumption (WET_SEASON_EL): the project has no seasonal high water data yet, so civil
-must replace it. The elevation bands on the concept are 1' apart (19', 20', 21'), so it can be 19.0 or 20.0.
+Needs shapely, numpy, and scipy.  Run after build_stormwater_concept.py and build_meander_option.py:  python tools/build_pasture_seasons.py
 """
 import json, os, re
 
-from shapely.geometry import Polygon
+import numpy as np
+from scipy.interpolate import griddata
+from scipy.spatial import cKDTree
+from shapely import contains_xy
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-WET_SEASON_EL = 19.0          # assumed: one foot over the normal water level (18.00'); alternative 20.0
+DATA = os.path.join(ROOT, "drawings", "data")
+WET_SEASON_EL = 19.0          # assumed: one foot over the normal water level (18.00'); see the basis above
 ALT_EL = 20.0                 # shown for the totals, to give a sense of how much the assumption matters
+RAIN = {"station": "NWS Sarasota-Bradenton", "period": "1991-2020", "annual_in": 49.05, "wet_months": "June to September", "wet_in": 29.55,
+        "monthly_in": [2.79, 1.92, 2.85, 2.46, 2.58, 7.05, 7.39, 9.11, 6.00, 2.76, 1.81, 2.33]}
 
 
 def load_js(*path):
@@ -40,7 +58,6 @@ E = SW["elevations"]
 U = lambda ft: ft / FT
 acres = lambda g: g.area * FT * FT / 43560
 shape = lambda g: Polygon(g["outer"], g["holes"]).buffer(0)
-
 svg = SM["svg"]
 
 
@@ -49,7 +66,6 @@ def subpaths(d):
             for n in [[float(v) for v in re.findall(r"-?\d+\.?\d*", s.group(1))]] if len(n) >= 6]
 
 
-# ---- the same open ground build_stormwater_concept.py counts: paddocks less woods, road, the pad's slopes, and the pond
 pads = {}
 for x in re.finditer(r'<path class="pad site" data-pad="(\d+)" d="([^"]+)"', svg):
     pads[int(x.group(1))] = Polygon(subpaths(x.group(2))[0]).buffer(0)
@@ -61,45 +77,86 @@ for d in re.findall(r' d="([^"]+)"', re.search(r'<g id="canopy"[^>]*>(.*?)</g>',
         if p.area > 0:
             canopy = canopy.symmetric_difference(p)
 canopy = canopy.buffer(0)
-road = unary_union([Polygon(r["outer"]).buffer(0) for r in json.load(open(os.path.join(ROOT, "drawings", "data", "fences.json")))["road_area"]])
-open_pasture = unary_union(list(pads.values())).difference(unary_union([canopy, road, shape(SW["pad_toe"]), shape(SW["pond"])])).buffer(0)
+road = unary_union([Polygon(r["outer"]).buffer(0) for r in json.load(open(os.path.join(DATA, "fences.json")))["road_area"]])
+pad_toe, pond = shape(SW["pad_toe"]), shape(SW["pond"])
+skip = unary_union([road, pad_toe, pond])                     # not pasture; the woods are
 
-# ---- ground by elevation. A band is the finished ground below one elevation.
+# ---- elevation bands (finished grade below each elevation), the swale, the filled high ground, and the channel
 band = {b["el"]: unary_union([shape(a) for a in b["areas"]]) for b in SW["bands"]}
-basin = unary_union([shape(g) for g in SW["basin"]])
-below_bfe = band[21].buffer(U(0.7 * E["swale_side"])).intersection(basin).union(band[21])   # 21.00' to 21.70' is 0.7 of the 7:1 bank above the 21' line
-permanent = unary_union([band[18], band[E["tri_nwl"]]])                                        # the pond, the shelf, and the triangle pond
+swale_region = unary_union([shape(g) for g in SW["basin"]])
+high_region = unary_union([shape(g) for g in SW["high_ground"]])
+below_bfe = band[21].buffer(U(0.7 * E["swale_side"])).intersection(swale_region).union(band[21])   # 21.00' to 21.70' is 0.7 of the 7:1 bank above the 21' line
+permanent = unary_union([band[18], band[E["tri_nwl"]]])                                              # the pond, the shelf, and the triangle pond
 channel = unary_union([shape(g) for g in OPT["water"]])
+wet_water = unary_union([permanent, channel])
+
+# ---- existing grade on a 5' grid, as the earthwork reads it
+spots = [s for s in json.load(open(os.path.join(DATA, "survey-spots.json")))["spots"] if not road.buffer(U(12)).contains(Point(s["map"]))]
+P, Z = np.array([s["map"] for s in spots]), np.array([s["z"] for s in spots])
+x0, y0, x1, y1 = unary_union(list(pads.values())).bounds
+gx, gy = np.meshgrid(np.arange(x0, x1, U(5)), np.arange(y0, y1, U(5)))
+xy = np.c_[gx.ravel(), gy.ravel()]
+ground = griddata(P, Z, xy, method="linear")
+gap = np.isnan(ground)
+ground[gap] = griddata(P, Z, xy[gap], method="nearest")
+unsurveyed = cKDTree(P).query(xy)[0] > U(80)
+MEDIAN = float(np.median(Z[Z < 23]))
+ground[unsurveyed] = MEDIAN
+CELL = 25.0 / 43560                                           # acres in a 5' x 5' cell
 
 
-def split(wet_el, domain):
+def by_grade(region, wet_el):
+    """Acres of a region left as it is, by existing grade; and how many of them rest on the assumed median grade."""
+    m = contains_xy(region, xy[:, 0], xy[:, 1]) if not region.is_empty else np.zeros(len(xy), bool)
+    z = ground[m]
+    return ({"dry": float((z < wet_el).sum() * CELL), "wet": float(((z >= wet_el) & (z < E["bfe"])).sum() * CELL), "storm": float((z >= E["bfe"]).sum() * CELL)},
+            float(unsurveyed[m].sum() * CELL))
+
+
+def tiers(domain, wet_el):
+    """The four parts of a piece of pasture, as the concept would leave it."""
+    swale = domain.intersection(swale_region)
+    filled = domain.intersection(high_region).difference(swale)
+    rest = domain.difference(swale).difference(filled)          # the woods and any ground the concept does not touch
     wet_line = band[wet_el]
-    water = unary_union([permanent, channel]).intersection(domain)
-    dry = wet_line.difference(unary_union([permanent, channel])).intersection(domain)
-    wet = below_bfe.difference(wet_line).difference(channel).intersection(domain)
-    storm = domain.difference(below_bfe).difference(channel)
-    return {"dry_ac": acres(dry), "wet_ac": acres(wet), "storm_ac": acres(storm), "water_ac": acres(water)}
+    g, _ = by_grade(rest, wet_el)
+    water = wet_water.intersection(swale)
+    return {"dry": acres(wet_line.difference(wet_water).intersection(swale)) + g["dry"],
+            "wet": acres(below_bfe.difference(wet_line).difference(channel).intersection(swale)) + g["wet"],
+            "storm": acres(swale.difference(below_bfe).difference(channel)) + acres(filled) + g["storm"],
+            "water": acres(water)}
 
 
-rows = []
+rows, tot, tot_ex = [], {}, {"dry": 0.0, "wet": 0.0, "storm": 0.0}
+unsur = 0.0
 for i in sorted(pads):
     pd = pads[i]
-    dom = pd.intersection(open_pasture)
-    s = split(WET_SEASON_EL, dom)
-    rows.append({"paddock": tags.get(i, "?"), "paddock_ac": round(acres(pd), 1), "woods_ac": round(acres(pd.intersection(canopy)), 1),
-                 "open_ac": round(acres(dom), 2), **{k: round(v, 2) for k, v in s.items()}})
-tot = {k: round(sum(r[k] for r in rows), 2) for k in ("paddock_ac", "woods_ac", "open_ac", "dry_ac", "wet_ac", "storm_ac", "water_ac")}
-alt = {k: round(v, 2) for k, v in split(ALT_EL, open_pasture).items()}
-for r in rows:
-    gap = round(r["open_ac"] - (r["dry_ac"] + r["wet_ac"] + r["storm_ac"] + r["water_ac"]), 2)
-    assert abs(gap) <= 0.03, (r["paddock"], gap)      # the four parts must add up to the open ground (rounding only)
+    dom = pd.difference(skip).buffer(0)
+    t = tiers(dom, WET_SEASON_EL)
+    wd = tiers(dom.intersection(canopy), WET_SEASON_EL)                       # the woods' share of each part
+    ex, _ = by_grade(dom, WET_SEASON_EL)                                       # the paddock as it stands, before the concept
+    _, un = by_grade(dom.difference(swale_region).difference(high_region), WET_SEASON_EL)
+    unsur += un
+    for k in tot_ex:
+        tot_ex[k] += ex[k]
+    rows.append({"paddock": tags.get(i, "?"), "paddock_ac": round(acres(pd), 1), "ground_ac": round(acres(dom), 2),
+                 **{f"{k}_ac": round(v, 2) for k, v in t.items()}, "woods_ac": round(sum(wd.values()), 2),
+                 "existing": {f"{k}_ac": round(v, 2) for k, v in ex.items()}})
+    gap_ac = round(acres(dom) - sum(t.values()), 2)
+    assert abs(gap_ac) <= 0.05, (tags.get(i), gap_ac)           # the four parts add up to the paddock's pasture (the 5' grid rounds)
+keys = ("paddock_ac", "ground_ac", "dry_ac", "wet_ac", "storm_ac", "water_ac", "woods_ac")
+tot = {k: round(sum(r[k] for r in rows), 2) for k in keys}
+alt = {f"{k}_ac": round(v, 2) for k, v in
+       {k: sum(tiers(pads[i].difference(skip).buffer(0), ALT_EL)[k] for i in pads) for k in ("dry", "wet", "storm", "water")}.items()}
 rows.sort(key=lambda r: -float(r["paddock"]))
 out = {"note": "Generated by tools/build_pasture_seasons.py. Do not edit by hand.", "wet_season_el": WET_SEASON_EL, "bfe": E["bfe"], "nwl": E["nwl"],
-       "channel_ac": round(acres(channel.intersection(open_pasture)), 2), "paddocks": rows, "total": tot,
-       "alternative": {"wet_season_el": ALT_EL, **alt}}
-json.dump(out, open(os.path.join(ROOT, "drawings", "data", "pasture-seasons.json"), "w", encoding="utf8"), indent=1)
-print("open pasture", tot["open_ac"], "ac (register: %s)" % SW["areas_ac"]["open_pasture"], "| wet-season level", WET_SEASON_EL)
+       "rainfall": RAIN, "soils": ["Delray fine sand (very poorly drained)", "Holopaw fine sand (poorly drained)"],
+       "paddocks": rows, "total": tot, "existing_total": {f"{k}_ac": round(v, 2) for k, v in tot_ex.items()},
+       "alternative": {"wet_season_el": ALT_EL, **alt}, "median_grade": round(MEDIAN, 1), "assumed_grade_ac": round(unsur, 1)}
+json.dump(out, open(os.path.join(DATA, "pasture-seasons.json"), "w", encoding="utf8"), indent=1)
+print("ground", tot["ground_ac"], "ac | wet-season level", WET_SEASON_EL, "| median grade", out["median_grade"], "| acres on the median grade", out["assumed_grade_ac"])
 for r in rows:
-    print(r)
+    print(r["paddock"], {k: r[k] for k in ("ground_ac", "dry_ac", "wet_ac", "storm_ac", "water_ac", "woods_ac")}, "existing", r["existing"])
 print("total", tot)
+print("existing total", out["existing_total"])
 print("alt", alt)
