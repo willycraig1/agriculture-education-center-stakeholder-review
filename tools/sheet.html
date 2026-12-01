@@ -255,12 +255,7 @@
     svg.querySelector("#map-content").insertAdjacentHTML("beforeend", `<g id="stormwater-labels">${over}</g>`);
     document.getElementById("sheet-title").textContent = which === "site" ? "Site plan: stormwater concept" : "Campus plan: stormwater concept";
     document.getElementById("status").textContent = "Owner stormwater direction · Level 3";
-    if (OPT) {
-      document.getElementById("sheet-title").textContent = (which === "site" ? "Site plan" : "Campus plan") + ": channel option";
-      document.getElementById("status").textContent = "Option for discussion · Level 3";
-      document.getElementById("no").textContent = S.no + " Option";
-      document.title = S.no + " meandering channel option";
-    }
+    if (OPT) document.title = S.no + " stormwater concept with meandering channel";   // the proposed concept: same title and sheet number as the base sheet
   }
 
   // graphic scale: four divisions of one inch's worth, plus one subdivided
@@ -323,7 +318,7 @@
     `Of ${SW.areas_ac.open_pasture} acres of open pasture, ${Math.round(SW.swale_share_of_open * 100)}% becomes swale and ${100 - Math.round(SW.swale_share_of_open * 100)}% stays high ground. Surveyed trees are shown over the grading; about ${Math.round(SW.woods_cleared_ac)} acres of woods edge are trimmed for the swale.`,
     "Swale limits, culvert sizes, and cut and fill are subject to civil design and permitting.");
   if (OPT) notes.splice(2, 1,
-    `Option: a low-flow channel ${OPT.design.width_ft}' wide and ${OPT.design.depth_ft}' below normal water, on ${OPT.design.radius_ft}' to ${OPT.design.wide_radius_ft}' radius bends where the swale floor has room. About ${OPT.stats.channel_ft.toLocaleString("en-US")} ft long, ${OPT.stats.added_pct}% longer than a straight run. Culverts on the channel are set lower to match.`);
+    `Low-flow channel: ${OPT.design.width_ft}' wide and ${OPT.design.depth_ft}' below normal water, on ${OPT.design.radius_ft}' to ${OPT.design.wide_radius_ft}' radius bends where the swale floor has room. About ${OPT.stats.channel_ft.toLocaleString("en-US")} ft long, ${OPT.stats.added_pct}% longer than a straight run. Culverts on the channel are set lower to match.`);
   document.getElementById("notes").innerHTML = notes.map(t => `<p>${t}</p>`).join("");
   window.SHEET_READY = true;
 })();

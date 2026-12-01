@@ -118,3 +118,7 @@ Supersedes the figures in the entry above.
 Supersedes the figures in the entry above. The branch north of the Path A culvert now follows the architect's sketch: a wide S on
 the lower floor, then north through the neck into the upper floor of the 7.8 ac paddock. The alignment is held in `DRAWN` in
 `tools/build_meander_option.py`. Result: about 4,590 ft of channel, 770 ft (20%) longer than a straight channel, with about 1,010 cy of cut.
+
+## 2026-12-01: the meandering channel is the proposed stormwater concept
+- The owner and architect now treat the meandering low-flow channel as the proposed concept, not an option. The sheets drawn with `?option=meander` drop the word "option": title "Site plan: stormwater concept" and sheets AS-1 and AS-2, as for the base plan. The page title and filenames still say meander.
+- Not done: the figures register (`figures.md`), the pricing draft, and the cut quantities were built without the channel (about 1,010 cy more cut). They need updating before the channel is the basis for pricing.
