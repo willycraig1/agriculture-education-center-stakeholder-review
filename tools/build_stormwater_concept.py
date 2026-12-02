@@ -410,6 +410,9 @@ contours.append({"el": TRI_NWL, "pool": True, "lines": [[[round(a_, 1), round(b_
 el_labels = [q for q in el_labels if not TRI_POND.buffer(U(40)).contains(Point(q["at"]))]
 el_labels.append({"el": TRI_NWL, "text": f"NWL {TRI_NWL:.2f}'", "at": [round(TRI_POND.centroid.x, 1), round(TRI_POND.centroid.y + 1, 1)]})
 _zf = np.pad(np.where(mask, z, 30.0), 1, constant_values=30.0)
+# the finished surface on its 4' grid, for tools/build_pasture_explorer.py (local only: source/ is not published)
+os.makedirs(os.path.join(ROOT, "source", "site-edits"), exist_ok=True)
+np.savez_compressed(os.path.join(ROOT, "source", "site-edits", "pasture-surface.npz"), gxs=gxs, gys=gys, z=np.where(mask, z, np.nan).astype(np.float32))
 
 
 def below(L):

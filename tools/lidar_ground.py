@@ -139,5 +139,27 @@ def ground_at(map_xy):
     return surface()[0](map_xy)
 
 
+def existing_ground(map_xy):
+    """Existing ground (ft) at points in the site map's frame, as the earthwork reads it: the survey's spot elevations interpolated, where a spot lies
+    within 80 ft; the lidar elsewhere; the median grade of the spots only where the lidar has none."""
+    from scipy.interpolate import griddata
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+    xy = np.asarray(map_xy, float)
+    road = unary_union([Polygon(r["outer"]).buffer(0) for r in json.load(open(os.path.join(ROOT, "drawings", "data", "fences.json")))["road_area"]])
+    spots = [s for s in json.load(open(os.path.join(ROOT, "drawings", "data", "survey-spots.json")))["spots"] if not road.buffer(12 / FT).contains(Point(s["map"]))]
+    P, Z = np.array([s["map"] for s in spots]), np.array([s["z"] for s in spots])
+    g = griddata(P, Z, xy, method="linear")
+    gap = np.isnan(g)
+    g[gap] = griddata(P, Z, xy[gap], method="nearest")
+    far = cKDTree(P).query(xy)[0] > 80 / FT
+    g[far] = float(np.median(Z[Z < 23]))
+    if available() and far.any():
+        L = ground_at(xy[far])
+        i = np.where(far)[0]
+        g[i[np.isfinite(L)]] = L[np.isfinite(L)]
+    return g
+
+
 if __name__ == "__main__":
     print(json.dumps(surface()[1], indent=1))
