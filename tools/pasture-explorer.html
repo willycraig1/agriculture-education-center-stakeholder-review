@@ -53,6 +53,12 @@ canvas { display: block; width: 100%; height: auto; border-radius: 4px; backgrou
 .tile .s { color: var(--muted); font: 400 12px/1.3 var(--mono); }
 .bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin-top: 12px; background: var(--line); }
 .bar b { display: block; height: 100%; }
+.crow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+.crow .nm { font-weight: 600; }
+.crow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.cbar { display: flex; height: 34px; border-radius: 4px; overflow: hidden; background: var(--line); font: 500 12.5px/34px var(--mono); }
+.cbar b { display: block; height: 100%; padding: 0 8px; overflow: hidden; white-space: nowrap; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.35); font-weight: 500; }
+@media (max-width: 600px) { .crow { grid-template-columns: 1fr; gap: 4px; } }
 .tablewrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; min-width: 640px; }
 th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -114,6 +120,13 @@ tr.total td { font-weight: 500; border-top: 2px solid var(--ink); border-bottom:
     <p class="note" id="vs" style="margin:10px 0 0"></p>
   </section>
 
+  <section class="panel" aria-label="Water and pasture by condition">
+    <h2>Water and pasture in each condition</h2>
+    <p class="note" style="margin:0 0 12px">Every acre is either water or pasture. As the water rises, the pasture is what is left.</p>
+    <div id="cond"></div>
+    <div class="tablewrap" style="margin-top:14px"><table id="tbl2"></table></div>
+  </section>
+
   <section class="panel" aria-label="By paddock">
     <h2>By paddock, acres</h2>
     <div class="tablewrap"><table id="tbl"></table></div>
@@ -142,7 +155,7 @@ tr.total td { font-weight: 500; border-top: 2px solid var(--ink); border-bottom:
   const $ = id => document.getElementById(id);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const TIERS = [["dry", "Dry season only", "Under water or saturated in the wet season"], ["wet", "Wet season", "Dry in the wet season, under water in the 100-year storm"],
-                 ["storm", "100-year storm", "Stays dry through the 100-year storm"], ["water", "Water", "Ponds, shelf, and channel"]];
+                 ["storm", "100-year storm", "Stays dry through the 100-year storm"], ["water", "Water", "Retention pond, shelf, triangle pond, and channel"]];
   let D, pd, fl, zp, ze, wetEl = 19, bfeEl = 21.7, mode = "prop", woods = true, scale = 1;
   const off = document.createElement("canvas"), cv = $("map"), ctx = cv.getContext("2d");
   const b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); };
@@ -209,10 +222,17 @@ tr.total td { font-weight: 500; border-top: 2px solid var(--ink); border-bottom:
     $("tiles").innerHTML = TIERS.map((t, k) => `<div class="tile" style="--c:var(--${t[0]})"><div class="k">${t[1]}</div><div class="n">${f2(tot[k] * ac)} ac</div><div class="s">${Math.round(100 * tot[k] / all)}% of ${f2(all * ac)} ac</div></div>`).join("");
     $("bar").innerHTML = TIERS.map((t, k) => `<b style="width:${100 * tot[k] / all}%;background:var(--${t[0]})" title="${t[1]}"></b>`).join("");
     $("vs").textContent = mode === "prop" ? "Switch to existing ground to see the same paddocks before the concept." : "Existing ground has no ponds or channel. Switch to the proposed concept to see the swales and the raised high ground.";
-    const head = `<thead><tr><th>Paddock</th><th>Pasture</th>${TIERS.map(t => `<th><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--${t[0]});margin-right:6px"></i>${t[1]}</th>`).join("")}<th></th></tr></thead>`;
+    const head = `<thead><tr><th>Paddock</th><th>Ground</th>${TIERS.map(t => `<th><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--${t[0]});margin-right:6px"></i>${t[1]}</th>`).join("")}<th></th></tr></thead>`;
     const body = rows.slice().sort((a, b) => parseFloat(b.tag) - parseFloat(a.tag)).map(r => { const s = r.c.reduce((a, b) => a + b, 0) || 1;
       return `<tr><td>${r.tag} ac</td><td>${f2(s * ac)}</td>${r.c.map(v => `<td>${f2(v * ac)}</td>`).join("")}<td><span class="mini">${r.c.map((v, k) => `<b style="width:${100 * v / s}%;background:var(--${TIERS[k][0]})"></b>`).join("")}</span></td></tr>`; }).join("");
     $("tbl").innerHTML = head + `<tbody>${body}<tr class="total"><td>All</td><td>${f2(all * ac)}</td>${tot.map(v => `<td>${f2(v * ac)}</td>`).join("")}<td></td></tr></tbody>`;
+    // the same ground added up to 100% three ways: water grows with the water level, pasture is what is left
+    const cond = c => [{ k: "Dry season", s: "ponds, shelf, and channel", w: c[3], p: c[0] + c[1] + c[2] }, { k: "Wet season", s: "water below " + wetEl.toFixed(2) + "'", w: c[3] + c[0], p: c[1] + c[2] }, { k: "100-year storm", s: "water below " + bfeEl.toFixed(2) + "'", w: c[3] + c[0] + c[1], p: c[2] }];
+    $("cond").innerHTML = cond(tot).map(r => { const g = (r.w + r.p) || 1; return `<div class="crow"><div class="nm">${r.k}<small>${r.s}</small></div><div style="min-width:0"><div class="cbar" role="img" aria-label="${r.k}: ${f2(r.w * ac)} ac water, ${f2(r.p * ac)} ac pasture"><b style="width:${100 * r.w / g}%;background:var(--water)">${r.w / g > .14 ? f2(r.w * ac) + " ac water" : ""}</b><b style="width:${100 * r.p / g}%;background:var(--storm)">${f2(r.p * ac)} ac pasture ${Math.round(100 * r.p / g)}%</b></div><div class="note" style="margin-top:3px">${f2(r.w * ac)} ac water (${Math.round(100 * r.w / g)}%) and ${f2(r.p * ac)} ac pasture (${Math.round(100 * r.p / g)}%)</div></div></div>`; }).join("");
+    const h2 = `<thead><tr><th rowspan="2">Paddock</th><th rowspan="2">Ground</th><th colspan="2">Dry season</th><th colspan="2">Wet season</th><th colspan="2">100-year storm</th></tr><tr>${"<th>Water</th><th>Pasture</th>".repeat(3)}</tr></thead>`;
+    const b2 = rows.slice().sort((a, b) => parseFloat(b.tag) - parseFloat(a.tag)).concat([{ tag: "All", c: tot, total: true }]).map(r => { const cs = cond(r.c), g = r.c.reduce((a, b) => a + b, 0) || 1;
+      return `<tr${r.total ? ' class="total"' : ""}><td>${r.tag}${r.total ? "" : " ac"}</td><td>${f2(g * ac)}</td>${cs.map(x => `<td>${f2(x.w * ac)} <span class="note">${Math.round(100 * x.w / g)}%</span></td><td>${f2(x.p * ac)} <span class="note">${Math.round(100 * x.p / g)}%</span></td>`).join("")}</tr>`; }).join("");
+    $("tbl2").innerHTML = h2 + `<tbody>${b2}</tbody>`;
     draw(cls); window.__cls = cls;
   }
 

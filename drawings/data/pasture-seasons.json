@@ -137,15 +137,15 @@
   {
    "paddock": "2.1",
    "paddock_ac": 2.2,
-   "ground_ac": 1.31,
-   "dry_ac": 0.14,
-   "wet_ac": 0.38,
+   "ground_ac": 2.16,
+   "dry_ac": 0.18,
+   "wet_ac": 0.5,
    "storm_ac": 0.24,
-   "water_ac": 0.55,
-   "woods_ac": 0.11,
+   "water_ac": 1.24,
+   "woods_ac": 0.12,
    "existing": {
     "dry_ac": 0.18,
-    "wet_ac": 1.12,
+    "wet_ac": 1.97,
     "storm_ac": 0.02
    }
   },
@@ -167,24 +167,24 @@
  ],
  "total": {
   "paddock_ac": 45.9,
-  "ground_ac": 44.32,
-  "dry_ac": 7.41,
-  "wet_ac": 26.63,
+  "ground_ac": 45.17,
+  "dry_ac": 7.45,
+  "wet_ac": 26.75,
   "storm_ac": 8.61,
-  "water_ac": 1.66,
-  "woods_ac": 23.93
+  "water_ac": 2.35,
+  "woods_ac": 23.94
  },
  "existing_total": {
   "dry_ac": 1.55,
-  "wet_ac": 39.2,
+  "wet_ac": 40.06,
   "storm_ac": 3.55
  },
  "alternative": {
   "wet_season_el": 20.0,
-  "dry_ac": 10.71,
-  "wet_ac": 23.32,
+  "dry_ac": 10.79,
+  "wet_ac": 23.4,
   "storm_ac": 8.62,
-  "water_ac": 1.66
+  "water_ac": 2.35
  },
  "median_grade": 19.9,
  "assumed_grade_ac": 0.0,

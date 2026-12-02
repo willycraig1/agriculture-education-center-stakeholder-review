@@ -124,7 +124,13 @@ if SEAS:
         ("season.dry", "Pasture usable in the dry season only (woods included)", _T["dry_ac"], "ac", "estimate", SEASONS),
         ("season.wet", "Pasture dry in the wet season (woods included)", _T["wet_ac"], "ac", "estimate", SEASONS),
         ("season.storm", "Pasture that stays dry in the 100-year storm (woods included)", _T["storm_ac"], "ac", "estimate", SEASONS),
-        ("season.water", "Pasture-area ground that is water (ponds, shelf, channel)", _T["water_ac"], "ac", "estimate", SEASONS),
+        ("season.water", "Ground that is water all year (retention pond, shelf, triangle pond, channel)", _T["water_ac"], "ac", "estimate", SEASONS),
+        ("condition.dry.water", "Dry season: water", _T["water_ac"], "ac", "estimate", SEASONS),
+        ("condition.dry.pasture", "Dry season: pasture", round(_T["wet_ac"] + _T["dry_ac"] + _T["storm_ac"], 2), "ac", "estimate", SEASONS),
+        ("condition.wet.water", "Wet season: water", round(_T["water_ac"] + _T["dry_ac"], 2), "ac", "estimate", SEASONS),
+        ("condition.wet.pasture", "Wet season: pasture", round(_T["wet_ac"] + _T["storm_ac"], 2), "ac", "estimate", SEASONS),
+        ("condition.storm.water", "100-year storm: water", round(_T["water_ac"] + _T["dry_ac"] + _T["wet_ac"], 2), "ac", "estimate", SEASONS),
+        ("condition.storm.pasture", "100-year storm: pasture", _T["storm_ac"], "ac", "estimate", SEASONS),
     ]))
     figures = [{"id": i, "group": g, "label": lab, "value": v, "unit": u, "status": st, "source": src} for g, rows in GROUPS for i, lab, v, u, st, src in rows]
 paddocks = [{"paddock_ac": p["acres"], "open_ac": p["open"], "high_ground_pct": p["high_pct"]} for p in SW["by_paddock"]]
@@ -154,12 +160,28 @@ if SEAS:
             f"- **Dry season only:** below the wet-season water level of {lvl:.2f}', above the normal water level of {SEAS['nwl']:.2f}'. Under water or saturated in the wet season.",
             f"- **Wet season:** from {lvl:.2f}' up to the base flood elevation of {SEAS['bfe']:.2f}'. Above the water, but the soils are saturated within about a foot of the surface. Under water in the 100-year storm.",
             f"- **100-year storm:** at or above {SEAS['bfe']:.2f}'. Stays dry through the 100-year storm, so it is where the animals go. It includes the top of the swale banks.",
-            "- **Water:** the ponds, the littoral shelf, and the channel. Not pasture.", "",
+            "- **Water:** the retention pond, the littoral shelf, the north triangle pond, and the channel. Not pasture.", "",
             "Ground elevation: the graded surface inside the swale, 22.00' on the filled high ground, and the survey's existing grade in the woods, which the concept leaves alone.", "",
-            "| Paddock | Drawn area | Pasture | Dry season only | Wet season | 100-year storm | Water | Woods, included |", "|---|---|---|---|---|---|---|---|"]
+            "| Paddock | Drawn area | Ground | Dry season only | Wet season | 100-year storm | Water | Woods, included |", "|---|---|---|---|---|---|---|---|"]
     out += [f"| {p['paddock']} ac | {p['paddock_ac']} ac | {p['ground_ac']} ac | {p['dry_ac']} ac | {p['wet_ac']} ac | {p['storm_ac']} ac | {p['water_ac']} ac | {p['woods_ac']} ac |" for p in SEAS["paddocks"]]
     out += [f"| **All paddocks** | {T['paddock_ac']} ac | {T['ground_ac']} ac | {T['dry_ac']} ac | {T['wet_ac']} ac | {T['storm_ac']} ac | {T['water_ac']} ac | {T['woods_ac']} ac |", "",
-            "Paddocks are named by the acres on the sheets. The drawn area is the outline in the site data, up to 0.2 ac more than the sheet label.", "",
+            "Paddocks are named by the acres on the sheets. The drawn area is the outline in the site data, up to 0.2 ac more than the sheet label. Ground is the drawn area less the road and the pad's slopes.", "",
+            "### Water and pasture in each condition", "",
+            "The same ground added up to 100% three ways. In each condition every acre is either water or pasture. The water grows as the water rises, and the pasture is what is left.", "",
+            "- **Dry season:** water is the ponds, shelf, and channel; everything else is pasture.",
+            f"- **Wet season:** water also takes the dry-season-only ground, under water or saturated below {lvl:.2f}'. Pasture is the wet-season and 100-year ground.",
+            f"- **100-year storm:** water also takes everything below {SEAS['bfe']:.2f}'. Pasture is the ground at or above it.", "",
+            "| Paddock | Ground | Dry season: water | Dry season: pasture | Wet season: water | Wet season: pasture | 100-year storm: water | 100-year storm: pasture |", "|---|---|---|---|---|---|---|---|"]
+    def _cond(p):
+        w, d, we, st = p["water_ac"], p["dry_ac"], p["wet_ac"], p["storm_ac"]
+        g = round(w + d + we + st, 2) or 1
+        pct = lambda a: f"{a:.2f} ac ({round(100 * a / g)}%)"
+        return [pct(w), pct(d + we + st), pct(w + d), pct(we + st), pct(w + d + we), pct(st)], g
+    for p in SEAS["paddocks"]:
+        c, g = _cond(p)
+        out.append(f"| {p['paddock']} ac | {g:.2f} ac | " + " | ".join(c) + " |")
+    c, g = _cond(T)
+    out += [f"| **All paddocks** | {g:.2f} ac | " + " | ".join(c) + " |", "",
             f"**Before the concept** (existing grade, same ground): {EX['dry_ac']} ac dry season only, {EX['wet_ac']} ac wet season, {EX['storm_ac']} ac 100-year storm. The concept raises the 100-year refuge to {T['storm_ac']} ac and turns the swale floors into dry-season-only grazing.", "",
             "### Basis for the wet-season level", "",
             f"- **Rainfall:** {R['station']} normals, {R['period']}: {R['annual_in']} in a year. {R['wet_months']} brings {R['wet_in']} in (60%); October to May averages about 2.4 in a month.",

@@ -54,7 +54,7 @@ def build():
                 canopy = canopy.symmetric_difference(p)
     canopy = canopy.buffer(0)
     road = unary_union([Polygon(r["outer"]).buffer(0) for r in json.load(open(os.path.join(ROOT, "drawings", "data", "fences.json")))["road_area"]])
-    skip = unary_union([road, shape(SW["pad_toe"]), shape(SW["pond"])])
+    skip = unary_union([road, shape(SW["pad_toe"])])             # the retention pond counts as water
     swale_region = unary_union([shape(g) for g in SW["basin"]])
     high_region = unary_union([shape(g) for g in SW["high_ground"]])
     band = {b["el"]: unary_union([shape(a) for a in b["areas"]]) for b in SW["bands"]}

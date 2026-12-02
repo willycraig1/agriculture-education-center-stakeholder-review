@@ -1,11 +1,11 @@
 """Pasture by season in each paddock, for the proposed stormwater concept (with the meandering channel).
 
-Every acre of each paddock's ground is pasture, woods included (the owner counts the woods), except the road, the raised pad's
-slopes, and the retention pond. It is split by when the ground is usable:
+Every acre of each paddock's ground is counted, woods included (the owner counts the woods), except the road and the raised pad's
+slopes. The retention pond counts as water. It is split by when the ground is usable:
   dry season only    below the wet-season water level: under water or saturated in the wet season
   wet season         above the wet-season level but below the 100-year flood (BFE): dry in the wet season, under water in the 100-year storm
   100-year storm     at or above the BFE: stays dry through the 100-year storm, the animals' refuge
-  water              the ponds, the littoral shelf, and the low-flow channel: not pasture
+  water              the retention pond, the littoral shelf, the north triangle pond, and the low-flow channel: not pasture
 
 Ground elevation comes from three places:
   inside the swale        the graded surface: the 1' elevation bands on the concept (stormwater-concept.js)
@@ -80,7 +80,7 @@ for d in re.findall(r' d="([^"]+)"', re.search(r'<g id="canopy"[^>]*>(.*?)</g>',
 canopy = canopy.buffer(0)
 road = unary_union([Polygon(r["outer"]).buffer(0) for r in json.load(open(os.path.join(DATA, "fences.json")))["road_area"]])
 pad_toe, pond = shape(SW["pad_toe"]), shape(SW["pond"])
-skip = unary_union([road, pad_toe, pond])                     # not pasture; the woods are
+skip = unary_union([road, pad_toe])                           # not pasture; the woods are, and the retention pond counts as water
 
 # ---- elevation bands (finished grade below each elevation), the swale, the filled high ground, and the channel
 band = {b["el"]: unary_union([shape(a) for a in b["areas"]]) for b in SW["bands"]}

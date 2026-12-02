@@ -554,7 +554,7 @@
    "id": "season.dry",
    "group": "Pasture by season, proposed concept with the channel",
    "label": "Pasture usable in the dry season only (woods included)",
-   "value": 7.41,
+   "value": 7.45,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -563,7 +563,7 @@
    "id": "season.wet",
    "group": "Pasture by season, proposed concept with the channel",
    "label": "Pasture dry in the wet season (woods included)",
-   "value": 26.63,
+   "value": 26.75,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
@@ -580,8 +580,62 @@
   {
    "id": "season.water",
    "group": "Pasture by season, proposed concept with the channel",
-   "label": "Pasture-area ground that is water (ponds, shelf, channel)",
-   "value": 1.66,
+   "label": "Ground that is water all year (retention pond, shelf, triangle pond, channel)",
+   "value": 2.35,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.dry.water",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Dry season: water",
+   "value": 2.35,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.dry.pasture",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Dry season: pasture",
+   "value": 42.81,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.wet.water",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Wet season: water",
+   "value": 9.8,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.wet.pasture",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "Wet season: pasture",
+   "value": 35.36,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.storm.water",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "100-year storm: water",
+   "value": 36.55,
+   "unit": "ac",
+   "status": "estimate",
+   "source": "drawings/data/pasture-seasons.json"
+  },
+  {
+   "id": "condition.storm.pasture",
+   "group": "Pasture by season, proposed concept with the channel",
+   "label": "100-year storm: pasture",
+   "value": 8.61,
    "unit": "ac",
    "status": "estimate",
    "source": "drawings/data/pasture-seasons.json"
