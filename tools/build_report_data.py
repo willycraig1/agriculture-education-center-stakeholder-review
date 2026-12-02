@@ -92,7 +92,7 @@ GROUPS = [
         ("earth.fill_pad", "Fill, raised pad", Q["fill_pad"], "cy", "estimate", CONCEPT),
         ("earth.fill_high", "Fill, high ground and paths", Q["fill_high_ground"], "cy", "estimate", CONCEPT),
         ("earth.fill_total", "Fill, total", fill, "cy", "estimate", CONCEPT),
-        ("earth.import", "Imported fill", -Q["net_cut"], "cy", "estimate", CONCEPT),
+        ("earth.import" if Q["net_cut"] < 0 else "earth.surplus", "Imported fill" if Q["net_cut"] < 0 else "Surplus cut, to place on site or haul off", abs(Q["net_cut"]), "cy", "estimate", CONCEPT),
         ("earth.storage_lost", "Floodplain storage lost", Q["storage_lost_below_bfe"], "cy", "estimate", CONCEPT),
         ("earth.storage_gained", "Floodplain storage gained", Q["storage_gained_below_bfe"], "cy", "estimate", CONCEPT),
         ("earth.unsurveyed", "Share of the swale with no survey spots", round(SW["survey_gap"]["share_of_swale_unsurveyed"] * 100), "%", "measured", CONCEPT),
@@ -111,7 +111,7 @@ GROUPS = [
         ("channel.wet_area", "Water surface of the channel", CHS["wet_ac"], "ac", "estimate", CHANNEL),
         ("earth.cut_channel", "Added cut, channel", CHS["cut_cy"], "cy", "estimate", CHANNEL),
         ("earth.cut_with_channel", "Cut, swales, ponds, and channel", Q["cut_swale_and_pond"] + CHS["cut_cy"], "cy", "estimate", CHANNEL),
-        ("earth.import_with_channel", "Imported fill with the channel's spoil reused on site", -Q["net_cut"] - CHS["cut_cy"], "cy", "estimate", CHANNEL),
+        ("earth.surplus_with_channel" if Q["net_cut"] + CHS["cut_cy"] > 0 else "earth.import_with_channel", "Surplus cut with the channel, to place on site or haul off" if Q["net_cut"] + CHS["cut_cy"] > 0 else "Imported fill with the channel's spoil reused on site", abs(Q["net_cut"] + CHS["cut_cy"]), "cy", "estimate", CHANNEL),
     ]),
     ("Pasture capacity", [(f"capacity.level{L['level']}", f"{L['name']} herd, planning figure", L["ce_planning"], "CE", "needs-recheck", "slides/data/pasture-capacity.js") for L in CAP["levels"]]),
 ]
@@ -165,7 +165,9 @@ if SEAS:
             f"- **Rainfall:** {R['station']} normals, {R['period']}: {R['annual_in']} in a year. {R['wet_months']} brings {R['wet_in']} in (60%); October to May averages about 2.4 in a month.",
             "- **Soils:** Delray fine sand (very poorly drained) and Holopaw fine sand (poorly drained). NRCS describes Delray with the water table within about 12 in of the surface for 6 to 9 months in most years, and Holopaw at about 6 to 12 in for 2 to 6 months. The NRCS pages did not load for this work, so those descriptions come from search summaries; check them against the official series descriptions.",
             f"- **Reading:** in the wet season the water table stands at or within a foot of the ground. The swale floor is graded at about 18.0' to 18.6' over a normal water level of 18.00', so a wet-season level about a foot over normal ({lvl:.2f}') is what these sources point to. It is a reasoned estimate, not a model. A seasonal high water elevation from civil replaces it.", "",
-            f"**Sensitivity.** If the wet-season level were {ALT['wet_season_el']:.2f}' instead, the totals would be {ALT['dry_ac']} ac dry season only, {ALT['wet_ac']} ac wet season, {ALT['storm_ac']} ac 100-year storm, and {ALT['water_ac']} ac water. About {SEAS['lidar_ac']} ac of the paddock ground has no survey spots within 80 ft (the north triangle interior has none), so its existing grade is read from the county lidar contours (`tools/lidar_ground.py`), which match the survey spots to within 0.75 ft at {round(SEAS['lidar']['within_0.75ft'] * 100)}% of them (median {SEAS['lidar']['median_diff_ft']} ft, RMSE {SEAS['lidar']['rmse_ft']} ft) and are not a survey. The earthwork quantities still use the median grade of {SEAS['median_grade']}' there.", ""]
+            f"**Sensitivity.** If the wet-season level were {ALT['wet_season_el']:.2f}' instead, the totals would be {ALT['dry_ac']} ac dry season only, {ALT['wet_ac']} ac wet season, {ALT['storm_ac']} ac 100-year storm, and {ALT['water_ac']} ac water. About {SEAS['lidar_ac']} ac of the paddock ground has no survey spots within 80 ft (the north triangle interior has none), so its existing grade is read from the county lidar contours (`tools/lidar_ground.py`), which match the survey spots to within 0.75 ft at {round(SEAS['lidar']['within_0.75ft'] * 100)}% of them (median {SEAS['lidar']['median_diff_ft']} ft, RMSE {SEAS['lidar']['rmse_ft']} ft) and are not a survey. The earthwork (cut, fill, and flood storage) reads the same lidar there.", ""]
+out += ["## Earthwork sensitivity", "",
+        "In the north triangle the existing grade is the county lidar, not a survey. Test runs with that ground moved 0.64 ft down and up (the lidar's stated vertical accuracy at 95%) give a surplus cut of about 3,900 cy and 20,900 cy, a cut of about 39,600 cy and 50,100 cy, and flood storage gained of about 29,700 cy and 38,200 cy against 20,800 cy and 15,400 cy lost. Either way the plan has surplus cut and gains more flood storage than it loses. A survey of the north triangle narrows this.", ""]
 os.makedirs(os.path.join(ROOT, "docs", "reference"), exist_ok=True)
 open(os.path.join(ROOT, "docs", "reference", "figures.md"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 print("figures", len(figures), "| statuses", {s: sum(f["status"] == s for f in figures) for s in sorted({f["status"] for f in figures})})

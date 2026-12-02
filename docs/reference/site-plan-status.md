@@ -44,8 +44,8 @@ The Ag Ed consultant advised that cattle manure in the channel is not a concern,
 3. Check the north triangle pond's outlet, which has very little fall to the swale invert.
 4. Size the culverts. The sheets show their length and location only.
 5. Replace the rough cut, fill, and floodplain storage figures with a design calculation.
-6. Survey the north triangle interior. It has no spot elevations, so an average grade stands in for it.
-7. Review the 22.00' top of bank beside the woods, which sits above existing grade there and drives most of the imported fill.
+6. Survey the north triangle interior. It has no spot elevations, so the county lidar stands in for it (stated accuracy 0.64 ft). A 0.64 ft error there moves the surplus cut between about 3,900 and 20,900 cy.
+7. Review the 22.00' top of bank beside the woods, which sits above existing grade there and drives much of the fill.
 
 ### For the owner and the architect
 
@@ -54,7 +54,7 @@ The Ag Ed consultant advised that cattle manure in the channel is not a concern,
 3. Accept the woods edge trimmed for the swale.
 4. Review the paddocks that keep the least high ground. See the last table in `figures.md`.
 5. Decide whether the north triangle can still serve as the silvopasture demonstration area.
-6. Decide whether the amount of imported fill is acceptable.
+6. Decide where the surplus cut goes (about 12,400 cy, or about 13,400 cy with the channel): placed on site or hauled off.
 
 ## Latest deliverables
 

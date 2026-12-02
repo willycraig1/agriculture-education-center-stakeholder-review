@@ -13,7 +13,7 @@ a band of high ground is held along the woods. The surveyed trees are drawn over
 centerline and stays up as a dry refuge.
 
 The BFE is the modelled 100-year elevation, +21.70' (architect, 2026-11-18); FEMA's Zone A publishes none here. The
-high-ground and swale grades are planning assumptions for civil to confirm. Grades come from the survey's spot elevations; the north triangle has no interior spots and uses the median.
+high-ground and swale grades are planning assumptions for civil to confirm. Grades come from the survey's spot elevations; the north triangle has no interior spots and uses the county lidar contours (tools/lidar_ground.py; the median grade if that file is missing).
 
 The swale and pond are graded as one surface and drawn with 1' contours. The swale's floor falls to the pond and meets it
 just under the normal water level, so the swale works as the pond's littoral shelf. The pond keeps its designed edge on
@@ -243,6 +243,16 @@ near, _ = cKDTree(P).query(xy)
 unsurveyed = near > U(80)
 MEDIAN = float(np.median(Z[(Z < 23)]))
 ground[unsurveyed] = MEDIAN
+# where no spot lies within 80' (the north triangle interior) the county lidar contours give the existing grade; the median only if the file is missing
+try:
+    import lidar_ground
+    LIDAR = lidar_ground if lidar_ground.available() else None
+except ImportError:
+    LIDAR = None
+if LIDAR:
+    _i = np.where(unsurveyed)[0]
+    _L = LIDAR.ground_at(xy[_i])
+    ground[_i[np.isfinite(_L)]] = _L[np.isfinite(_L)]
 cell = 25.0 / 27                                                  # cubic yards per foot of depth on one cell
 inside = lambda g: contains_xy(g, xy[:, 0], xy[:, 1])
 m_pad, m_swale = inside(pad_toe), inside(swale)
@@ -265,6 +275,10 @@ in_ex = contains_xy(ex_ponds, X, Y) & mask
 g2 = griddata(P, Z, XY, method="linear")
 _gap = np.isnan(g2); g2[_gap] = griddata(P, Z, XY[_gap], method="nearest")
 g2[cKDTree(P).query(XY)[0] > U(80)] = MEDIAN
+if LIDAR:
+    _j = np.where(cKDTree(P).query(XY)[0] > U(80))[0]
+    _M = LIDAR.ground_at(XY[_j])
+    g2[_j[np.isfinite(_M)]] = _M[np.isfinite(_M)]
 g2 = g2.reshape(X.shape)
 # top of bank: 22.00' all the way around, so the 1' contours run parallel to it and never pinch together
 d_in = distance_transform_edt(mask, sampling=G)
@@ -468,7 +482,7 @@ out = {
     "swale_share_of_open": round(in_open.area / open_pasture.area, 3), "woods_band_ft": round(reach),
     "earthwork_cy": {"cut_swale_and_pond": round(cut, -2), "fill_in_basin": round(fill_basin, -2), "fill_pad": round(fill_pad, -2), "fill_high_ground": round(fill_high, -2),
                      "net_cut": round(cut - fill_basin - fill_pad - fill_high, -2), "storage_lost_below_bfe": round(lost, -2), "storage_gained_below_bfe": round(gained, -2)},
-    "survey_gap": {"share_of_swale_unsurveyed": round(float(unsurveyed[m_swale].mean()), 2), "assumed_grade": round(MEDIAN, 1)},
+    "survey_gap": {"share_of_swale_unsurveyed": round(float(unsurveyed[m_swale].mean()), 2), "assumed_grade": round(MEDIAN, 1), "ground_there": "county lidar contours" if LIDAR else "median grade"},
 }
 open(os.path.join(DATA, "stormwater-concept.js"), "w", encoding="utf8").write("window.STORMWATER = " + json.dumps(out) + ";\n")
 print(json.dumps({k: out[k] for k in ("areas_ac", "swale_share_of_open", "woods_band_ft", "by_paddock", "stranded_swale_ac", "woods_cleared_ac", "earthwork_cy", "survey_gap")}, indent=1))

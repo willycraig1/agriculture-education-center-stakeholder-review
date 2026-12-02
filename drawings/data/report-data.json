@@ -311,7 +311,7 @@
    "id": "earth.cut",
    "group": "Earthwork",
    "label": "Cut, swales and ponds",
-   "value": 32200.0,
+   "value": 44700.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -320,7 +320,7 @@
    "id": "earth.fill_banks",
    "group": "Earthwork",
    "label": "Fill, swale banks",
-   "value": 9400.0,
+   "value": 7500.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -338,7 +338,7 @@
    "id": "earth.fill_high",
    "group": "Earthwork",
    "label": "Fill, high ground and paths",
-   "value": 20500.0,
+   "value": 14000.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -347,16 +347,16 @@
    "id": "earth.fill_total",
    "group": "Earthwork",
    "label": "Fill, total",
-   "value": 40700.0,
+   "value": 32300.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
   },
   {
-   "id": "earth.import",
+   "id": "earth.surplus",
    "group": "Earthwork",
-   "label": "Imported fill",
-   "value": 8500.0,
+   "label": "Surplus cut, to place on site or haul off",
+   "value": 12400.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -365,7 +365,7 @@
    "id": "earth.storage_lost",
    "group": "Earthwork",
    "label": "Floodplain storage lost",
-   "value": 24300.0,
+   "value": 18100.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -374,7 +374,7 @@
    "id": "earth.storage_gained",
    "group": "Earthwork",
    "label": "Floodplain storage gained",
-   "value": 25200.0,
+   "value": 33800.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-concept.js"
@@ -500,16 +500,16 @@
    "id": "earth.cut_with_channel",
    "group": "Meandering channel, proposed concept (the figures above were built without it)",
    "label": "Cut, swales, ponds, and channel",
-   "value": 33210.0,
+   "value": 45710.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-meander-option.js"
   },
   {
-   "id": "earth.import_with_channel",
+   "id": "earth.surplus_with_channel",
    "group": "Meandering channel, proposed concept (the figures above were built without it)",
-   "label": "Imported fill with the channel's spoil reused on site",
-   "value": 7490.0,
+   "label": "Surplus cut with the channel, to place on site or haul off",
+   "value": 13410.0,
    "unit": "cy",
    "status": "estimate",
    "source": "drawings/data/stormwater-meander-option.js"
